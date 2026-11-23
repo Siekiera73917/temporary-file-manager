@@ -33,3 +33,10 @@ The trade-off: cleanup is **synchronous**. On `exit` Node forbids async work, an
 - **`forget(path)` does not delete.** It only stops tracking. Use it when you hand a temp file off to code that takes ownership of its lifetime.
 - **Only `SIGINT` and `SIGTERM` are trapped.** `SIGHUP` and `SIGQUIT` are deliberately left alone so daemons behave predictably.
 - **Multiple managers share one set of listeners.** The first manager with `autoCleanup: true` installs them; the last one to call `dispose()` removes them.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
